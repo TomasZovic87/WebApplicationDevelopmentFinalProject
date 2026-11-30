@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Club Guide')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('guide')}"></header>
+
+<main class="container my-5">
+    <h1 class="mb-2">Club guide</h1>
+    <p class="lead text-muted">A quick reference for the six club types in Club Locker and the typical loft range of each.</p>
+
+    <div class="row g-3 my-3">
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Driver <span class="badge text-bg-success">8&deg;&ndash;12&deg;</span></h2>
+                <p class="mb-0">The longest club, used mostly from the tee. Lower loft usually means lower spin and a lower flight.</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Fairway Wood <span class="badge text-bg-success">13&deg;&ndash;21&deg;</span></h2>
+                <p class="mb-0">Used from the tee or the fairway. A 3-wood is the lowest-lofted option and a 7-wood the highest.</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Hybrid <span class="badge text-bg-success">17&deg;&ndash;27&deg;</span></h2>
+                <p class="mb-0">A blend of wood and iron that launches easily. Often replaces hard-to-hit long irons.</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Irons <span class="badge text-bg-success">18&deg;&ndash;48&deg;</span></h2>
+                <p class="mb-0">The core of the bag, usually bought as a set. Loft rises as the number rises.</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Wedge <span class="badge text-bg-success">46&deg;&ndash;64&deg;</span></h2>
+                <p class="mb-0">High-loft clubs for short approaches, bunkers and shots around the green.</p>
+            </div></article>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="card h-100"><div class="card-body">
+                <h2 class="h5">Putter <span class="badge text-bg-success">2&deg;&ndash;4&deg;</span></h2>
+                <p class="mb-0">Used on the green. Head shape (blade or mallet) affects stability and feel.</p>
+            </div></article>
+        </div>
+    </div>
+
+    <section class="alert alert-success mt-4" aria-labelledby="gap-heading">
+        <h2 class="h5" id="gap-heading">Why loft matters: gapping</h2>
+        <p class="mb-2">Gapping means choosing lofts so the distance between neighbouring clubs is fairly even. A large
+            jump in loft between two clubs leaves a distance you cannot cover comfortably.</p>
+        <p class="mb-0">Use the <a th:href="@{/clubs}" class="alert-link">list view</a> to compare lofts across brands, and
+            <a th:href="@{/clubs/new}" class="alert-link">add</a> any club you want to keep track of.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

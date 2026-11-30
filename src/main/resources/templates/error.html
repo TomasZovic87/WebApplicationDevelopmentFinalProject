@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('')}"></header>
+
+<!-- Spring Boot renders this page for any unhandled error and supplies ${status} and ${error}. -->
+<main class="container my-5 text-center">
+    <div class="display-1 fw-bold text-success" th:text="${status}">404</div>
+
+    <th:block th:switch="${status}">
+        <div th:case="404">
+            <h1 class="mb-3">Page not found</h1>
+            <p class="lead text-muted">That club or page does not exist. It may have been deleted.</p>
+        </div>
+        <div th:case="400">
+            <h1 class="mb-3">That request did not look right</h1>
+            <p class="lead text-muted">Check the link or the values you entered and try again.</p>
+        </div>
+        <div th:case="*">
+            <h1 class="mb-3">Something went wrong</h1>
+            <p class="lead text-muted">An unexpected error occurred. Please try again in a moment.</p>
+        </div>
+    </th:block>
+
+    <a th:href="@{/}" class="btn btn-success me-2">Go home</a>
+    <a th:href="@{/clubs}" class="btn btn-outline-secondary">Browse clubs</a>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

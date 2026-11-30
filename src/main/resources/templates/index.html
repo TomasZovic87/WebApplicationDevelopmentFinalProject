@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('home')}"></header>
+
+<main>
+    <section class="hero py-5">
+        <div class="container py-4">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold">Know what is in your bag.</h1>
+                    <p class="lead">Club Locker is a simple catalogue for golf clubs. Record the drivers,
+                        woods, hybrids, irons, wedges and putters you are researching or playing, then search
+                        and sort them to compare brand, loft, release year and price.</p>
+                    <a class="btn btn-light btn-lg me-2 mb-2" th:href="@{/clubs}">Browse the locker</a>
+                    <a class="btn btn-outline-light btn-lg mb-2" th:href="@{/clubs/new}">Add a club</a>
+                </div>
+                <div class="col-lg-4 text-lg-center mt-4 mt-lg-0">
+                    <div class="stat-number" th:text="${total}">20</div>
+                    <div>clubs in the locker</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container my-5">
+        <h2 class="h4 mb-3">Recently added</h2>
+        <div class="row g-3" th:if="${!latest.isEmpty()}">
+            <div class="col-12 col-md-4" th:each="c : ${latest}">
+                <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${c.id})}">
+                    <div class="card card-hover h-100">
+                        <div class="card-body">
+                            <span class="badge text-bg-success mb-2" th:text="${c.clubType.displayName}">Driver</span>
+                            <h3 class="h5 card-title" th:text="${c.brand.displayName + ' ' + c.model}">Brand Model</h3>
+                            <p class="card-text text-muted mb-0">
+                                <span th:text="${c.releaseYear}">2023</span> &middot;
+                                <span th:text="${c.loft} + '&deg;'">10.5&deg;</span> &middot;
+                                $<span th:text="${#numbers.formatDecimal(c.price, 1, 'COMMA', 2, 'POINT')}">599.99</span>
+                            </p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <p class="text-muted" th:if="${latest.isEmpty()}">Nothing here yet. Add your first club to get started.</p>
+    </section>
+
+    <section class="container mb-5">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h5">New to club types?</h2>
+                    <p>Read the club guide for what each club does and how loft is used to fill distance gaps.</p>
+                    <a th:href="@{/guide}" class="stretched-link">Open the guide</a>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h5">Compare options</h2>
+                    <p>Filter by brand, club type and release year, then sort by price, model or date added.</p>
+                    <a th:href="@{/clubs}" class="stretched-link">Browse clubs</a>
+                </div></div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100"><div class="card-body">
+                    <h2 class="h5">Found something new?</h2>
+                    <p>Add a club to the catalogue. Entries are checked so the data stays clean.</p>
+                    <a th:href="@{/clubs/new}" class="stretched-link">Add a club</a>
+                </div></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin: Users')}"></head>
+<body class="admin-page">
+<header th:replace="~{admin/fragments-admin :: adminNavbar('users')}"></header>
+
+<main class="container-fluid px-lg-4 my-4">
+    <h1 class="h3 admin-title mb-3">Manage users</h1>
+
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${message}">
+        <span th:text="${message}">Done.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+        <span th:text="${error}">Error.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="card admin-card">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0 admin-table">
+                <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Joined</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}" th:with="isSelf=${u.id == #authentication.principal.id}">
+                    <td th:text="${u.id}">1</td>
+                    <td>
+                        <span th:text="${u.username}">user</span>
+                        <span class="badge text-bg-secondary" th:if="${isSelf}">you</span>
+                    </td>
+                    <td th:text="${u.email}">user@example.com</td>
+                    <td>
+                        <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="d-flex gap-1">
+                            <select name="role" class="form-select form-select-sm" style="min-width: 7rem;"
+                                    th:disabled="${isSelf}" aria-label="Role">
+                                <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.displayName}"
+                                        th:selected="${r == u.role}">Role</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-dark" th:disabled="${isSelf}">Save</button>
+                        </form>
+                    </td>
+                    <td>
+                        <span class="badge text-bg-success" th:if="${u.enabled}">Active</span>
+                        <span class="badge text-bg-secondary" th:unless="${u.enabled}">Disabled</span>
+                    </td>
+                    <td th:text="${#temporals.format(u.createdAt, 'MMM d, yyyy')}">Jan 1, 2026</td>
+                    <td class="text-end text-nowrap">
+                        <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${isSelf}"
+                                    th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                        </form>
+                        <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this user? Their clubs stay in the catalogue.');">
+                            <button type="submit" class="btn btn-sm btn-danger" th:disabled="${isSelf}">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

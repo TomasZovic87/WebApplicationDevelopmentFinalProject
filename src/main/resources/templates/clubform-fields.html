@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Shared club fields. Must be placed inside a <form th:object="${club}">. Used by the user form and the admin form. -->
+<div class="row g-3" th:fragment="fields">
+
+    <div class="col-md-6">
+        <label for="brand" class="form-label">Brand *</label>
+        <select id="brand" class="form-select" th:field="*{brand}"
+                th:classappend="${#fields.hasErrors('brand')} ? 'is-invalid'">
+            <option value="">-- Choose a brand --</option>
+            <option th:each="b : ${brands}" th:value="${b.name()}" th:text="${b.displayName}">Brand</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{brand}"></div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="model" class="form-label">Model *</label>
+        <input id="model" type="text" class="form-control" maxlength="60"
+               placeholder="e.g. Paradym" th:field="*{model}"
+               th:classappend="${#fields.hasErrors('model')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{model}"></div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="clubType" class="form-label">Club type *</label>
+        <select id="clubType" class="form-select" th:field="*{clubType}"
+                th:classappend="${#fields.hasErrors('clubType')} ? 'is-invalid'">
+            <option value="">-- Choose a type --</option>
+            <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.displayName}">Type</option>
+        </select>
+        <div class="invalid-feedback" th:errors="*{clubType}"></div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="releaseYear" class="form-label">Release year * <span class="text-muted small">(2000&ndash;2027)</span></label>
+        <input id="releaseYear" type="number" class="form-control" min="2000" max="2027" step="1"
+               placeholder="e.g. 2023" th:field="*{releaseYear}"
+               th:classappend="${#fields.hasErrors('releaseYear')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{releaseYear}"></div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="loft" class="form-label">Loft (degrees) * <span class="text-muted small">(0&ndash;64)</span></label>
+        <input id="loft" type="number" class="form-control" min="0" max="64" step="0.5"
+               placeholder="e.g. 10.5" th:field="*{loft}"
+               th:classappend="${#fields.hasErrors('loft')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:errors="*{loft}"></div>
+    </div>
+
+    <div class="col-md-6">
+        <label for="price" class="form-label">Price * <span class="text-muted small">($1&ndash;$3,000)</span></label>
+        <div class="input-group has-validation">
+            <span class="input-group-text">$</span>
+            <input id="price" type="number" class="form-control" min="1" max="3000" step="0.01"
+                   placeholder="e.g. 599.99" th:field="*{price}"
+                   th:classappend="${#fields.hasErrors('price')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{price}"></div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label for="notes" class="form-label">Notes <span class="text-muted small">(optional, up to 500 characters)</span></label>
+        <textarea id="notes" class="form-control" rows="3" maxlength="500"
+                  th:field="*{notes}"
+                  th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"></textarea>
+        <div class="invalid-feedback" th:errors="*{notes}"></div>
+    </div>
+</div>
+</body>
+</html>

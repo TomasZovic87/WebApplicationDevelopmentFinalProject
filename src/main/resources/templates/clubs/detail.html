@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Club Details')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('clubs')}"></header>
+
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="alert alert-success" role="alert" th:if="${message}" th:text="${message}">Saved!</div>
+
+            <article class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <span class="badge text-bg-light" th:text="${club.clubType.displayName}">Driver</span>
+                </div>
+                <div class="card-body">
+                    <h1 class="h3" th:text="${club.brand.displayName + ' ' + club.model}">Brand Model</h1>
+
+                    <dl class="row mt-4 mb-0">
+                        <dt class="col-sm-4">Brand</dt>
+                        <dd class="col-sm-8" th:text="${club.brand.displayName}">Callaway</dd>
+
+                        <dt class="col-sm-4">Model</dt>
+                        <dd class="col-sm-8" th:text="${club.model}">Paradym</dd>
+
+                        <dt class="col-sm-4">Club type</dt>
+                        <dd class="col-sm-8" th:text="${club.clubType.displayName}">Driver</dd>
+
+                        <dt class="col-sm-4">Release year</dt>
+                        <dd class="col-sm-8" th:text="${club.releaseYear}">2023</dd>
+
+                        <dt class="col-sm-4">Loft</dt>
+                        <dd class="col-sm-8" th:text="${club.loft} + '&deg;'">10.5&deg;</dd>
+
+                        <dt class="col-sm-4">Price</dt>
+                        <dd class="col-sm-8">$<span th:text="${#numbers.formatDecimal(club.price, 1, 'COMMA', 2, 'POINT')}">599.99</span></dd>
+
+                        <dt class="col-sm-4">Notes</dt>
+                        <dd class="col-sm-8" th:text="${club.notes != null} ? ${club.notes} : '-'">-</dd>
+
+                        <dt class="col-sm-4">Record ID</dt>
+                        <dd class="col-sm-8" th:text="${club.id}">1</dd>
+
+                        <dt class="col-sm-4">Added by</dt>
+                        <dd class="col-sm-8" th:text="${club.createdBy != null} ? ${club.createdBy.username} : 'Club Locker catalogue'">catalogue</dd>
+
+                        <dt class="col-sm-4">Added</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(club.createdAt, 'MMM d, yyyy h:mm a')}">Jan 1, 2026</dd>
+                    </dl>
+                </div>
+                <div class="card-footer d-flex flex-wrap gap-2">
+                    <a th:href="@{/clubs/new}" class="btn btn-success">Add another club</a>
+                    <a th:href="@{/clubs}" class="btn btn-outline-secondary">Back to the list</a>
+                    <a th:if="${@perm.canEdit(#authentication, club)}" th:href="@{/clubs/{id}/edit(id=${club.id})}"
+                       class="btn btn-outline-primary">Edit</a>
+                    <form th:if="${@perm.canDelete(#authentication, club)}" th:action="@{/clubs/{id}/delete(id=${club.id})}"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this club? This can not be undone.');">
+                        <button type="submit" class="btn btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

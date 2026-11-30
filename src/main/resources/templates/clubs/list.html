@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Browse Clubs')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('clubs')}"></header>
+
+<main class="container my-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Browse clubs</h1>
+        <a th:href="@{/clubs/new}" class="btn btn-success mt-2 mt-sm-0">+ Add a club</a>
+    </div>
+
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${message}">
+        <span th:text="${message}">Done.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Filter + sort form (GET so the URL can be bookmarked and shared) -->
+    <form th:action="@{/clubs}" method="get" class="card card-body mb-4 shadow-sm">
+        <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-3">
+                <label for="brand" class="form-label">Brand</label>
+                <select id="brand" name="brand" class="form-select">
+                    <option value="">All brands</option>
+                    <option th:each="b : ${brands}" th:value="${b.name()}" th:text="${b.displayName}"
+                            th:selected="${b == brand}">Brand</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <label for="type" class="form-label">Club type</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="">All types</option>
+                    <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.displayName}"
+                            th:selected="${t == type}">Type</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="minYear" class="form-label">Released in or after</label>
+                <input id="minYear" name="minYear" type="number" class="form-control" min="2000" max="2027"
+                       placeholder="e.g. 2022" th:value="${minYear}">
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="q" class="form-label">Model contains</label>
+                <input id="q" name="q" type="text" class="form-control" placeholder="e.g. Stealth" th:value="${q}">
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="sort" class="form-label">Sort by</label>
+                <select id="sort" name="sort" class="form-select">
+                    <option value="createdAt" th:selected="${sort == 'createdAt'}">Date added</option>
+                    <option value="brand" th:selected="${sort == 'brand'}">Brand</option>
+                    <option value="model" th:selected="${sort == 'model'}">Model</option>
+                    <option value="releaseYear" th:selected="${sort == 'releaseYear'}">Release year</option>
+                    <option value="price" th:selected="${sort == 'price'}">Price</option>
+                </select>
+            </div>
+            <div class="col-6 col-lg-3">
+                <label for="dir" class="form-label">Order</label>
+                <select id="dir" name="dir" class="form-select">
+                    <option value="asc" th:selected="${dir == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${dir == 'desc'}">Descending</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-6 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-success">Apply</button>
+                <a th:href="@{/clubs}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <p class="text-muted" th:if="${clubsPage.totalElements > 0}">
+        Showing <span th:text="${clubsPage.number * clubsPage.size + 1}">1</span>&ndash;<span
+            th:text="${clubsPage.number * clubsPage.size + clubsPage.numberOfElements}">8</span>
+        of <span th:text="${clubsPage.totalElements}">20</span> clubs
+    </p>
+
+    <div class="alert alert-info" th:if="${clubsPage.totalElements == 0}">
+        No clubs match those filters. Try <a th:href="@{/clubs}" class="alert-link">resetting</a> them or
+        <a th:href="@{/clubs/new}" class="alert-link">adding a club</a>.
+    </div>
+
+    <div class="table-responsive" th:if="${clubsPage.totalElements > 0}">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-success">
+            <tr>
+                <th scope="col">Brand</th>
+                <th scope="col">Model</th>
+                <th scope="col">Type</th>
+                <th scope="col">Year</th>
+                <th scope="col">Loft</th>
+                <th scope="col" class="text-end">Price</th>
+                <th scope="col">Added</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${clubsPage.content}">
+                <td th:text="${c.brand.displayName}">Brand</td>
+                <td th:text="${c.model}">Model</td>
+                <td><span class="badge text-bg-success" th:text="${c.clubType.displayName}">Type</span></td>
+                <td th:text="${c.releaseYear}">2023</td>
+                <td th:text="${c.loft} + '&deg;'">10.5&deg;</td>
+                <td class="text-end">$<span th:text="${#numbers.formatDecimal(c.price, 1, 'COMMA', 2, 'POINT')}">599.99</span></td>
+                <td th:text="${#temporals.format(c.createdAt, 'MMM d, yyyy')}">Jan 1, 2026</td>
+                <td class="text-nowrap">
+                    <a th:href="@{/clubs/{id}(id=${c.id})}" class="btn btn-sm btn-outline-success">View</a>
+                    <a th:if="${@perm.canEdit(#authentication, c)}" th:href="@{/clubs/{id}/edit(id=${c.id})}"
+                       class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form th:if="${@perm.canDelete(#authentication, c)}" th:action="@{/clubs/{id}/delete(id=${c.id})}"
+                          method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this club? This can not be undone.');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination: every link keeps the current filters and sort -->
+    <nav th:if="${clubsPage.totalPages > 1}" aria-label="Club list pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${clubsPage.first} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/clubs(brand=${brand},type=${type},minYear=${minYear},q=${q},sort=${sort},dir=${dir},page=${clubsPage.number - 1})}">Previous</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, clubsPage.totalPages - 1)}"
+                th:classappend="${i == clubsPage.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}"
+                   th:href="@{/clubs(brand=${brand},type=${type},minYear=${minYear},q=${q},sort=${sort},dir=${dir},page=${i})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${clubsPage.last} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/clubs(brand=${brand},type=${type},minYear=${minYear},q=${q},sort=${sort},dir=${dir},page=${clubsPage.number + 1})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

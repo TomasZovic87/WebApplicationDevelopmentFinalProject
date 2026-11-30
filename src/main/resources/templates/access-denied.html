@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Access denied')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('')}"></header>
+
+<main class="container my-5 text-center">
+    <div class="display-1">&#128683;</div>
+    <h1 class="mb-3">Access denied</h1>
+    <p class="lead text-muted">Your account does not have permission to do that.</p>
+    <a th:href="@{/}" class="btn btn-success me-2">Go home</a>
+    <a th:href="@{/clubs}" class="btn btn-outline-secondary">Browse clubs</a>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

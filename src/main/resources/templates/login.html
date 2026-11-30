@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log in')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('login')}"></header>
+
+<main class="container my-5">
+    <div class="auth-card mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h1 class="h4 mb-0">&#9971; Log in to Club Locker</h1>
+            </div>
+            <div class="card-body p-4">
+
+                <div class="alert alert-danger" role="alert" th:if="${param.error != null}">
+                    <strong>Could not log you in.</strong> The username or password is incorrect,
+                    or the account has been disabled. Please try again.
+                </div>
+                <div class="alert alert-success" role="alert" th:if="${param.registered != null}">
+                    Account created. You can log in now.
+                </div>
+                <div class="alert alert-info" role="alert" th:if="${param.logout != null}">
+                    You have been logged out.
+                </div>
+                <div class="alert alert-warning" role="alert" th:if="${param.expired != null}">
+                    You were signed out because an administrator changed your account. Please log in again.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input id="username" name="username" type="text" class="form-control"
+                               autocomplete="username" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input id="password" name="password" type="password" class="form-control"
+                               autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Log in</button>
+                </form>
+            </div>
+            <div class="card-footer text-center small">
+                New here? <a th:href="@{/register}">Create an account</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

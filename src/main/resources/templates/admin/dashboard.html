@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Dashboard')}"></head>
+<body class="admin-page">
+<header th:replace="~{admin/fragments-admin :: adminNavbar('dashboard')}"></header>
+
+<main class="container-fluid px-lg-4 my-4">
+    <h1 class="h3 admin-title mb-4">Administration dashboard</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg"><div class="card admin-card h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Clubs</div>
+            <div class="stat-number" th:text="${clubCount}">0</div></div></div></div>
+        <div class="col-6 col-lg"><div class="card admin-card h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Users</div>
+            <div class="stat-number" th:text="${userCount}">0</div></div></div></div>
+        <div class="col-4 col-lg"><div class="card admin-card h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Admins</div>
+            <div class="stat-number" th:text="${adminCount}">0</div></div></div></div>
+        <div class="col-4 col-lg"><div class="card admin-card h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Fitters</div>
+            <div class="stat-number" th:text="${fitterCount}">0</div></div></div></div>
+        <div class="col-4 col-lg"><div class="card admin-card h-100"><div class="card-body">
+            <div class="text-muted small text-uppercase">Golfers</div>
+            <div class="stat-number" th:text="${golferCount}">0</div></div></div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card admin-card h-100"><div class="card-body">
+                <h2 class="h5">Manage clubs</h2>
+                <p>Edit or delete any club in the catalogue, whoever added it.</p>
+                <a th:href="@{/admin/clubs}" class="btn btn-dark">Open club manager</a>
+            </div></div>
+        </div>
+        <div class="col-md-6">
+            <div class="card admin-card h-100"><div class="card-body">
+                <h2 class="h5">Manage users</h2>
+                <p>Change roles, disable accounts or delete users.</p>
+                <a th:href="@{/admin/users}" class="btn btn-dark">Open user manager</a>
+            </div></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

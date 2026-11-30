@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header th:fragment="adminNavbar(active)">
+    <nav class="navbar navbar-expand-lg navbar-dark admin-bar">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand fw-bold" th:href="@{/admin}">
+                <span class="badge bg-danger me-2">ADMIN</span>Club Locker Console
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#adminNav" aria-controls="adminNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="adminNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin}">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'clubs'} ? 'active'" th:href="@{/admin/clubs}">Manage Clubs</a></li>
+                    <li class="nav-item"><a class="nav-link" th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">Manage Users</a></li>
+                </ul>
+                <ul class="navbar-nav align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/}">&larr; Back to site</a></li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Log out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+</body>
+</html>

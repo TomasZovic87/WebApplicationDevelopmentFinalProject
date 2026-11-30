@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('About')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('about')}"></header>
+
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <h1 class="mb-3">About Club Locker</h1>
+            <p class="lead">Club Locker helps golfers keep track of the equipment they own or are researching, in one
+                searchable place instead of scattered notes and browser tabs.</p>
+
+            <h2 class="h4 mt-4">What you can do</h2>
+            <ul>
+                <li><strong>Add</strong> a club with its brand, model, type, release year, loft and price.</li>
+                <li><strong>Browse</strong> every saved club, eight at a time.</li>
+                <li><strong>Filter</strong> by brand, club type, minimum release year or part of the model name.</li>
+                <li><strong>Sort</strong> by date added, brand, model, release year or price, ascending or descending.</li>
+            </ul>
+
+            <h2 class="h4 mt-4">Accounts and roles</h2>
+            <p>Anyone can browse clubs. To add or change data you need an account, and what you can do depends on your role:</p>
+            <ul>
+                <li><strong>Golfer</strong> &ndash; adds clubs, and edits or deletes only the clubs they added.</li>
+                <li><strong>Fitter</strong> &ndash; adds clubs and can edit any club to correct its details, but can not delete.</li>
+                <li><strong>Admin</strong> &ndash; full control, plus an admin console for managing clubs and users.</li>
+            </ul>
+            <p>New sign-ups start as Golfers. <a th:href="@{/register}">Create an account</a> or <a th:href="@{/login}">log in</a>.</p>
+
+            <h2 class="h4 mt-4">How the data is kept clean</h2>
+            <p>Every new club is checked on the server before it is saved. Required fields must be filled in, the release
+                year, loft and price must fall in sensible ranges, and the brand and club type must come from a fixed list.
+                If something is wrong, the form stays open and explains what to fix.</p>
+
+            <h2 class="h4 mt-4">Under the hood</h2>
+            <p class="mb-0">The app is built with Spring Boot and Thymeleaf. Clubs are stored in a database through Spring
+                Data JPA, and the list view uses server-side filtering, sorting and pagination.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+-- Seed data: loaded on every startup (after Hibernate creates the golf_club table)
+INSERT INTO golf_club (brand, model, club_type, release_year, loft, price, notes, created_at) VALUES
+('CALLAWAY',   'Rogue ST Max',        'DRIVER',       2022, 10.5,  649.99, 'Draw-biased driver with a high launch profile.',                    DATEADD('DAY', -30, CURRENT_TIMESTAMP)),
+('CALLAWAY',   'Paradym',             'DRIVER',       2023, 10.5,  599.99, 'Carbon fiber crown and forgiving on off-center strikes.',          DATEADD('DAY', -28, CURRENT_TIMESTAMP)),
+('TAYLORMADE', 'Qi10',                'DRIVER',       2024, 10.5,  599.99, 'High-MOI head with a low and back center of gravity.',             DATEADD('DAY', -26, CURRENT_TIMESTAMP)),
+('TAYLORMADE', 'Stealth 2 Plus',      'DRIVER',       2023,  9.0,  599.99, 'Lower-spin option with adjustable weighting.',                     DATEADD('DAY', -25, CURRENT_TIMESTAMP)),
+('COBRA',      'Aerojet',             'DRIVER',       2023, 10.5,  549.99, 'Fast face and a mid-launch ball flight.',                          DATEADD('DAY', -24, CURRENT_TIMESTAMP)),
+('TITLEIST',   'TSR3',                'DRIVER',       2022,  9.0,  599.99, 'Tour-oriented head with a tighter dispersion window.',             DATEADD('DAY', -22, CURRENT_TIMESTAMP)),
+('PING',       'G430 Max',            'DRIVER',       2023, 10.5,  549.99, 'Very forgiving head built for stability.',                         DATEADD('DAY', -21, CURRENT_TIMESTAMP)),
+('MIZUNO',     'ST-Z 230',            'DRIVER',       2023, 10.5,  599.99, 'Strong ball speed with a refined sound and feel.',                 DATEADD('DAY', -20, CURRENT_TIMESTAMP)),
+('CALLAWAY',   'Rogue ST Max',        'FAIRWAY_WOOD', 2022, 21.0,  399.99, '7-wood that fills the gap between 3-wood and 5-iron.',             DATEADD('DAY', -19, CURRENT_TIMESTAMP)),
+('TAYLORMADE', 'Stealth 2',           'FAIRWAY_WOOD', 2023, 15.0,  379.99, 'Dependable 3-wood from the tee or the fairway.',                   DATEADD('DAY', -18, CURRENT_TIMESTAMP)),
+('PING',       'G430',                'HYBRID',       2023, 22.0,  299.99, 'Easy-launching hybrid for long approach shots.',                   DATEADD('DAY', -17, CURRENT_TIMESTAMP)),
+('COBRA',      'Aerojet',             'HYBRID',       2023, 23.0,  279.99, 'Versatile hybrid that can replace a 4-iron.',                      DATEADD('DAY', -16, CURRENT_TIMESTAMP)),
+('SRIXON',     'ZXi5',                'IRONS',        2025, 33.0, 1399.99, 'Players-distance irons. 7-iron loft shown, priced per set.',       DATEADD('DAY', -14, CURRENT_TIMESTAMP)),
+('TITLEIST',   'T100',                'IRONS',        2023, 34.0, 1399.99, 'Tour-inspired players iron. 7-iron loft shown, priced per set.',   DATEADD('DAY', -12, CURRENT_TIMESTAMP)),
+('MIZUNO',     'JPX923 Hot Metal',    'IRONS',        2022, 30.0, 1099.99, 'Game-improvement iron with a soft feel. 7-iron loft shown.',       DATEADD('DAY', -10, CURRENT_TIMESTAMP)),
+('CLEVELAND',  'RTX 6 ZipCore',       'WEDGE',        2023, 54.0,  179.99, 'Spin-focused wedge with several grind options.',                   DATEADD('DAY',  -8, CURRENT_TIMESTAMP)),
+('TITLEIST',   'Vokey SM10',          'WEDGE',        2023, 58.0,  189.99, 'Popular tour wedge with progressive center of gravity.',           DATEADD('DAY',  -6, CURRENT_TIMESTAMP)),
+('TAYLORMADE', 'Hi-Toe 3',            'WEDGE',        2023, 60.0,  179.99, 'Full-face grooves help on open-face shots around the green.',      DATEADD('DAY',  -4, CURRENT_TIMESTAMP)),
+('TAYLORMADE', 'Spider Tour X',       'PUTTER',       2022,  3.0,  349.99, 'Mallet putter with a high-MOI design.',                            DATEADD('DAY',  -2, CURRENT_TIMESTAMP)),
+('TITLEIST',   'Scotty Cameron Phantom 5', 'PUTTER',  2022,  3.5,  429.99, 'Mid-mallet shape with a smooth, stable stroke.',                   DATEADD('DAY',  -1, CURRENT_TIMESTAMP));

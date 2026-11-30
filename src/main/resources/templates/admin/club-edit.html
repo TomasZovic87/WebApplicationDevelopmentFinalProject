@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin: Edit Club')}"></head>
+<body class="admin-page">
+<header th:replace="~{admin/fragments-admin :: adminNavbar('clubs')}"></header>
+
+<main class="container my-4">
+    <h1 class="h3 admin-title mb-3">Edit club <span class="text-muted" th:text="'#' + ${club.id}">#1</span></h1>
+
+    <div class="alert alert-danger" role="alert" th:if="${#fields.hasErrors('${club.*}')}">
+        Please fix the highlighted fields and try again.
+    </div>
+
+    <form th:action="@{/admin/clubs/{id}/edit(id=${club.id})}" th:object="${club}" method="post" novalidate
+          class="card admin-card card-body shadow-sm">
+        <div th:replace="~{clubform-fields :: fields}"></div>
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-dark">Save changes</button>
+            <a th:href="@{/admin/clubs}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
