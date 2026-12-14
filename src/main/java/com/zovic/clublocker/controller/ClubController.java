@@ -1,5 +1,6 @@
 package com.zovic.clublocker.controller;
 
+import com.zovic.clublocker.fitting.FittingClient;
 import com.zovic.clublocker.model.Brand;
 import com.zovic.clublocker.model.ClubType;
 import com.zovic.clublocker.model.GolfClub;
@@ -40,13 +41,16 @@ public class ClubController {
     private final GolfClubRepository repository;
     private final UserRepository userRepository;
     private final ClubPermissions permissions;
+    private final FittingClient fittingClient;
 
     public ClubController(GolfClubRepository repository,
                           UserRepository userRepository,
-                          ClubPermissions permissions) {
+                          ClubPermissions permissions,
+                          FittingClient fittingClient) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.permissions = permissions;
+        this.fittingClient = fittingClient;
     }
 
     /**
@@ -78,6 +82,12 @@ public class ClubController {
 
         Page<GolfClub> clubsPage =
                 repository.findAll(GolfClubSpecs.filter(brand, type, minYear, q), pageable);
+        // A page number past the end (old bookmark, typed URL, or the last club on a page deleted)
+        // shows the last real page instead of an empty table that says "no clubs match"
+        if (clubsPage.getTotalPages() > 0 && clubsPage.getNumber() >= clubsPage.getTotalPages()) {
+            pageable = PageRequest.of(clubsPage.getTotalPages() - 1, PAGE_SIZE, order);
+            clubsPage = repository.findAll(GolfClubSpecs.filter(brand, type, minYear, q), pageable);
+        }
 
         model.addAttribute("clubsPage", clubsPage);
         model.addAttribute("brands", Brand.values());
@@ -106,6 +116,7 @@ public class ClubController {
                          Model model,
                          @AuthenticationPrincipal User principal,
                          RedirectAttributes redirectAttributes) {
+        rejectDuplicate(club, null, result);
         if (result.hasErrors()) {
             prepareForm(model, "/clubs", "Add a club", "Save club", "new");
             return "clubs/form";
@@ -118,11 +129,17 @@ public class ClubController {
         return "redirect:/clubs/" + saved.getId();
     }
 
-    // ---------- Detail (public) ----------
+    // ---------- Detail (public; fitting data from the Fitting Service for logged-in users) ----------
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model) {
-        model.addAttribute("club", find(id));
+    public String detail(@PathVariable Long id, Authentication auth, Model model) {
+        GolfClub club = find(id);
+        model.addAttribute("club", club);
+        // auth is null for anonymous visitors, who do not see fitting data (it names golfers)
+        if (auth != null && club.getClubType() != ClubType.PUTTER) {
+            model.addAttribute("fittings", fittingClient.forClub(id));
+            model.addAttribute("serviceUrl", fittingClient.getBaseUrl());
+        }
         return "clubs/detail";
     }
 
@@ -146,6 +163,7 @@ public class ClubController {
                          RedirectAttributes redirectAttributes) {
         GolfClub existing = find(id);
         requireEdit(auth, existing);
+        rejectDuplicate(form, id, result);
         if (result.hasErrors()) {
             prepareForm(model, "/clubs/" + id + "/edit", "Edit club", "Save changes", "clubs");
             return "clubs/form";
@@ -172,6 +190,14 @@ public class ClubController {
     }
 
     // ---------- helpers ----------
+
+    /** Same brand, model, type and year already in the catalogue (ignoring the club being edited). */
+    private void rejectDuplicate(GolfClub club, Long editingId, BindingResult result) {
+        if (!result.hasErrors() && repository.isDuplicate(club, editingId)) {
+            result.rejectValue("model", "duplicate",
+                    "This club is already in the locker (same brand, model, type and release year).");
+        }
+    }
 
     private GolfClub find(Long id) {
         return repository.findById(id)
