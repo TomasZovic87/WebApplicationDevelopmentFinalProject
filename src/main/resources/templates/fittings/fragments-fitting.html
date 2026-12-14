@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Fit score as a coloured badge: green 85+, amber 65-84, red below 65. -->
+<span th:fragment="score(value)" class="badge fit-score"
+      th:classappend="${value >= 85} ? 'text-bg-success' : (${value >= 65} ? 'text-bg-warning' : 'text-bg-danger')"
+      th:text="${#numbers.formatDecimal(value, 1, 0)}">90</span>
+
+<!-- LOW / OPTIMAL / HIGH -->
+<span th:fragment="verdict(value)" class="badge"
+      th:classappend="${value == 'OPTIMAL'} ? 'text-bg-success' : 'text-bg-secondary'"
+      th:text="${value == 'OPTIMAL'} ? 'OK' : ${value}">OK</span>
+
+<!-- Table of fitting sessions. showClub: add a club column. showDelete: admin delete buttons. -->
+<div th:fragment="sessionTable(sessions, showClub, showDelete)" class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0 fitting-table">
+        <thead class="table-light">
+        <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Golfer</th>
+            <th scope="col" th:if="${showClub}">Club</th>
+            <th scope="col" class="text-end">Club / ball mph</th>
+            <th scope="col" class="text-end">Smash</th>
+            <th scope="col" class="text-end">Launch</th>
+            <th scope="col" class="text-end">Spin</th>
+            <th scope="col" class="text-end">Carry</th>
+            <th scope="col">Flex</th>
+            <th scope="col" class="text-center">Score</th>
+            <th scope="col" th:if="${showDelete}"><span class="visually-hidden">Actions</span></th>
+        </tr>
+        </thead>
+        <tbody>
+        <th:block th:each="s : ${sessions}">
+            <tr>
+                <td class="text-nowrap" th:text="${s.createdAt != null} ? ${#temporals.format(s.createdAt, 'MMM d, yyyy')} : '-'">Dec 1, 2026</td>
+                <td>
+                    <span th:text="${s.golferName}">Golfer</span>
+                    <div class="small text-muted" th:if="${s.fitterName}">by <span th:text="${s.fitterName}">fitter</span></div>
+                </td>
+                <td th:if="${showClub}">
+                    <a th:if="${s.clubId}" th:href="@{/clubs/{id}(id=${s.clubId})}" th:text="${s.clubName}">Club</a>
+                    <span th:unless="${s.clubId}" th:text="${s.clubName}">Club</span>
+                    <div class="small text-muted" th:text="${s.clubTypeName}">Driver</div>
+                </td>
+                <td class="text-end text-nowrap"
+                    th:text="${#numbers.formatDecimal(s.clubSpeedMph, 1, 0)} + ' / ' + ${#numbers.formatDecimal(s.ballSpeedMph, 1, 0)}">104 / 152</td>
+                <td class="text-end" th:text="${#numbers.formatDecimal(s.smashFactor, 1, 2)}">1.46</td>
+                <td class="text-end text-nowrap">
+                    <span th:text="${#numbers.formatDecimal(s.launchAngle, 1, 1)} + '&deg;'">13.2&deg;</span>
+                    <span th:replace="~{fittings/fragments-fitting :: verdict(${s.launchVerdict})}"></span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <span th:text="${#numbers.formatInteger(s.spinRpm, 1, 'COMMA')}">2,450</span>
+                    <span th:replace="~{fittings/fragments-fitting :: verdict(${s.spinVerdict})}"></span>
+                </td>
+                <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(s.carryYards, 1, 0)} + ' yd'">262 yd</td>
+                <td class="text-nowrap" th:text="${s.recommendedFlexName}">Stiff (S)</td>
+                <td class="text-center"><span th:replace="~{fittings/fragments-fitting :: score(${s.fitScore})}"></span></td>
+                <td th:if="${showDelete}" class="text-end">
+                    <form th:action="@{/fittings/{id}/delete(id=${s.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this fitting session from the Fitting Service?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr class="advice-row">
+                <td th:colspan="${9 + (showClub ? 1 : 0) + (showDelete ? 1 : 0)}" colspan="9"
+                    class="small text-muted pt-0 pb-2 border-top-0">
+                    <span class="fw-semibold text-body">Advice:</span> <span th:text="${s.advice}">advice</span>
+                    <span th:if="${s.notes}"> &middot; <em th:text="${s.notes}">notes</em></span>
+                </td>
+            </tr>
+        </th:block>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

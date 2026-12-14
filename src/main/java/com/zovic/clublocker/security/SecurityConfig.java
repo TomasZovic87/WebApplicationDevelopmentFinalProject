@@ -42,6 +42,9 @@ public class SecurityConfig {
                                  "/register", "/login", "/access-denied", "/error").permitAll()
                 // Admin console: ADMIN only
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Fitting Service features: fitters and admins log sessions, only admins delete them
+                .requestMatchers("/clubs/*/fittings/**").hasAnyRole("FITTER", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/fittings/*/delete").hasRole("ADMIN")
                 // Order matters: /clubs/new must be matched BEFORE the public /clubs/{id} rule
                 .requestMatchers("/clubs/new").authenticated()
                 // Read-only club pages are public

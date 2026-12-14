@@ -1,5 +1,6 @@
 package com.zovic.clublocker.controller;
 
+import com.zovic.clublocker.fitting.FittingClient;
 import com.zovic.clublocker.model.*;
 import com.zovic.clublocker.repository.GolfClubRepository;
 import com.zovic.clublocker.repository.UserRepository;
@@ -36,13 +37,16 @@ public class AdminController {
     private final GolfClubRepository clubRepository;
     private final UserRepository userRepository;
     private final SessionRegistry sessionRegistry;
+    private final FittingClient fittingClient;
 
     public AdminController(GolfClubRepository clubRepository,
                            UserRepository userRepository,
-                           SessionRegistry sessionRegistry) {
+                           SessionRegistry sessionRegistry,
+                           FittingClient fittingClient) {
         this.clubRepository = clubRepository;
         this.userRepository = userRepository;
         this.sessionRegistry = sessionRegistry;
+        this.fittingClient = fittingClient;
     }
 
     @InitBinder
@@ -60,6 +64,9 @@ public class AdminController {
         model.addAttribute("adminCount", userRepository.countByRole(Role.ADMIN));
         model.addAttribute("fitterCount", userRepository.countByRole(Role.FITTER));
         model.addAttribute("golferCount", userRepository.countByRole(Role.GOLFER));
+        // Live status of the Fitting Service (the dashboard still loads if it is down)
+        model.addAttribute("fittingSummary", fittingClient.summary(null, null));
+        model.addAttribute("serviceUrl", fittingClient.getBaseUrl());
         return "admin/dashboard";
     }
 
@@ -69,6 +76,11 @@ public class AdminController {
     public String clubs(@RequestParam(defaultValue = "0") int page, Model model) {
         Page<GolfClub> clubsPage = clubRepository.findAll(
                 PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("id")));
+        if (clubsPage.getTotalPages() > 0 && clubsPage.getNumber() >= clubsPage.getTotalPages()) {
+            // page number past the end (e.g. after deleting the last club on the last page)
+            clubsPage = clubRepository.findAll(
+                    PageRequest.of(clubsPage.getTotalPages() - 1, PAGE_SIZE, Sort.by("id")));
+        }
         model.addAttribute("clubsPage", clubsPage);
         return "admin/clubs";
     }
@@ -87,6 +99,10 @@ public class AdminController {
                              Model model,
                              RedirectAttributes redirectAttributes) {
         GolfClub existing = findClub(id);
+        if (!result.hasErrors() && clubRepository.isDuplicate(form, id)) {
+            result.rejectValue("model", "duplicate",
+                    "This club is already in the locker (same brand, model, type and release year).");
+        }
         if (result.hasErrors()) {
             addOptions(model);
             return "admin/club-edit";

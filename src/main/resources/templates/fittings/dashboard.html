@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Fittings')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('fittings')}"></header>
+
+<main class="container my-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+        <h1 class="mb-0">Fitting sessions</h1>
+        <span th:if="${summary.available}" class="badge rounded-pill text-bg-success service-pill">
+            &#9679; Live from the Fitting Service
+        </span>
+        <span th:unless="${summary.available}" class="badge rounded-pill text-bg-secondary service-pill">
+            &#9679; Fitting Service offline
+        </span>
+    </div>
+    <p class="text-muted">Launch-monitor sessions from the simulator bay. The Fitting Service
+        (<code th:text="${serviceUrl}">http://localhost:8081</code>) stores every session, works out smash factor,
+        shaft flex and a 0&ndash;100 fit score, and groups the numbers below. Fitters log new sessions from a club's page.</p>
+
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${message}">
+        <span th:text="${message}">Done.</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}">Error</div>
+
+    <!-- Service down: show the banner and stop; the page itself still renders -->
+    <th:block th:if="${summary.offline}"><div th:replace="~{fragments :: serviceBanner(${serviceUrl}, ${summary.error})}"></div></th:block>
+
+    <!-- The service answered but refused (should not happen with the dropdowns, but handled) -->
+    <div class="alert alert-danger" th:if="${summary.available and summary.error != null}" th:text="${summary.error}">Rejected</div>
+
+    <th:block th:if="${summary.ok}" th:with="s=${summary.data}">
+
+        <!-- Filters (sent to the service as query parameters) -->
+        <form th:action="@{/fittings}" method="get" class="card card-body shadow-sm mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-5 col-lg-4">
+                    <label for="golfer" class="form-label">Golfer name contains</label>
+                    <input id="golfer" name="golfer" type="text" class="form-control" maxlength="40"
+                           placeholder="e.g. Tomas" th:value="${golfer}">
+                </div>
+                <div class="col-sm-4 col-lg-3">
+                    <label for="clubType" class="form-label">Club type</label>
+                    <select id="clubType" name="clubType" class="form-select">
+                        <option value="">All types</option>
+                        <option th:each="t : ${fittableTypes}" th:value="${t.name()}" th:text="${t.displayName}"
+                                th:selected="${t == clubType}">Type</option>
+                    </select>
+                </div>
+                <div class="col-sm-3 col-lg-5 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Apply</button>
+                    <a th:href="@{/fittings}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="alert alert-info" th:if="${s.totalSessions == 0}">
+            No fitting sessions match those filters.
+            <a th:href="@{/fittings}" class="alert-link">Show all sessions</a>.
+        </div>
+
+        <th:block th:if="${s.totalSessions > 0}">
+            <!-- Headline numbers -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3"><div class="card h-100 fitting-stat"><div class="card-body">
+                    <div class="text-muted small text-uppercase">Sessions</div>
+                    <div class="stat-number" th:text="${s.totalSessions}">15</div></div></div></div>
+                <div class="col-6 col-lg-3"><div class="card h-100 fitting-stat"><div class="card-body">
+                    <div class="text-muted small text-uppercase">Golfers fitted</div>
+                    <div class="stat-number" th:text="${s.distinctGolfers}">5</div></div></div></div>
+                <div class="col-6 col-lg-3"><div class="card h-100 fitting-stat"><div class="card-body">
+                    <div class="text-muted small text-uppercase">Average fit score</div>
+                    <div class="stat-number"><span th:text="${#numbers.formatDecimal(s.averageFitScore, 1, 1)}">82.4</span><small class="fs-6 text-muted">/100</small></div></div></div></div>
+                <div class="col-6 col-lg-3"><div class="card h-100 fitting-stat"><div class="card-body">
+                    <div class="text-muted small text-uppercase">Club types</div>
+                    <div class="stat-number" th:text="${s.byClubType.size()}">5</div></div></div></div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- Averages by club type -->
+                <div class="col-lg-8">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-success text-white fw-semibold">Averages by club type</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Type</th>
+                                    <th scope="col" class="text-end">Sessions</th>
+                                    <th scope="col" class="text-end">Club mph</th>
+                                    <th scope="col" class="text-end">Ball mph</th>
+                                    <th scope="col" class="text-end">Smash</th>
+                                    <th scope="col" class="text-end">Carry</th>
+                                    <th scope="col" class="text-end">Launch in window</th>
+                                    <th scope="col">Usual flex</th>
+                                    <th scope="col" class="text-center">Avg score</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${s.byClubType}">
+                                    <td th:text="${t.clubTypeName}">Driver</td>
+                                    <td class="text-end" th:text="${t.sessions}">5</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(t.avgClubSpeed, 1, 1)}">97.6</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(t.avgBallSpeed, 1, 1)}">142.2</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(t.avgSmash, 1, 2)}">1.46</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(t.avgCarry, 1, 0)} + ' yd'">238 yd</td>
+                                    <td class="text-end" th:text="${t.optimalLaunchPercent} + '%'">60%</td>
+                                    <td class="text-nowrap" th:text="${t.mostCommonFlex}">Stiff (S)</td>
+                                    <td class="text-center">
+                                        <span th:replace="~{fittings/fragments-fitting :: score(${t.avgFitScore})}"></span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flex distribution -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-success text-white fw-semibold">Recommended flex</div>
+                        <div class="card-body">
+                            <div th:each="f : ${s.flexDistribution}" class="mb-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span th:text="${f.key}">Stiff (S)</span>
+                                    <span class="fw-semibold" th:text="${f.value}">4</span>
+                                </div>
+                                <div class="progress" role="progressbar" style="height: .6rem"
+                                     th:aria-label="${f.key}" th:aria-valuenow="${f.value}" aria-valuemin="0"
+                                     th:aria-valuemax="${s.maxFlexCount()}">
+                                    <div class="progress-bar bg-success"
+                                         th:style="'width: ' + (${s.maxFlexCount() > 0} ? ${f.value * 100 / s.maxFlexCount()} : 0) + '%'"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best-fitting clubs -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white fw-semibold">Best-fitting clubs</div>
+                <ol class="list-group list-group-flush list-group-numbered">
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2"
+                        th:each="c : ${s.topClubs}">
+                        <div class="ms-2 me-auto">
+                            <a th:if="${c.clubId}" th:href="@{/clubs/{id}(id=${c.clubId})}" class="fw-semibold"
+                               th:text="${c.clubName}">Club</a>
+                            <span th:unless="${c.clubId}" class="fw-semibold" th:text="${c.clubName}">Club</span>
+                            <div class="small text-muted">
+                                <span th:text="${c.clubTypeName}">Driver</span> &middot;
+                                <span th:text="${c.sessions}">2</span> session(s) &middot;
+                                avg carry <span th:text="${#numbers.formatDecimal(c.avgCarry, 1, 0)}">250</span> yd
+                            </div>
+                        </div>
+                        <span th:replace="~{fittings/fragments-fitting :: score(${c.avgFitScore})}"></span>
+                    </li>
+                </ol>
+            </div>
+        </th:block>
+
+        <!-- Recent sessions -->
+        <div class="card shadow-sm" th:if="${recent.ok and !recent.data.isEmpty()}">
+            <div class="card-header bg-success text-white fw-semibold d-flex justify-content-between">
+                <span>Most recent sessions</span>
+                <span class="fw-normal small" th:text="'Latest ' + ${recent.data.size()}">Latest 15</span>
+            </div>
+            <div class="card-body p-2">
+                <div th:replace="~{fittings/fragments-fitting :: sessionTable(${recent.data}, true, ${#authorization.expression('hasRole(''ADMIN'')')})}"></div>
+            </div>
+        </div>
+        <th:block th:if="${recent.offline}"><div th:replace="~{fragments :: serviceBanner(${serviceUrl}, ${recent.error})}"></div></th:block>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

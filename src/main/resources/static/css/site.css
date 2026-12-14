@@ -20,3 +20,11 @@ main { flex: 1 0 auto; }
 
 /* ---------- Login / register ---------- */
 .auth-card { max-width: 440px; }
+
+/* ---------- Fittings (data from the Fitting Service) ---------- */
+.fitting-stat { border-top: 4px solid #198754; }
+.fit-score { min-width: 2.5rem; font-size: .85rem; }
+.service-pill { font-size: .8rem; }
+.fitting-table td, .fitting-table th { white-space: normal; }
+.fitting-table .advice-row td { background: transparent; }
+.fitting-table tbody tr:not(.advice-row) td { border-bottom-width: 0; }
