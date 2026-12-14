@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Log a fitting')}"></head>
+<body>
+<header th:replace="~{fragments :: navbar('fittings')}"></header>
+
+<main class="container my-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-7">
+            <h1 class="mb-1">Log a fitting</h1>
+            <p class="text-muted">Enter the launch-monitor numbers for one session. The Fitting Service scores the
+                session and recommends a shaft flex. Fields marked with * are required.</p>
+
+            <th:block th:if="${serviceDown}">
+                <div th:replace="~{fragments :: serviceBanner(${serviceUrl}, ${serviceError})}"></div>
+                <p class="small text-muted">Your numbers are still in the form below. Press <strong>Save fitting</strong>
+                    again once the service is running.</p>
+            </th:block>
+
+            <div class="alert alert-danger" role="alert"
+                 th:if="${serviceDown == null and (#fields.hasErrors('${fitting.*}') or serviceError != null)}">
+                <span th:text="${serviceError != null} ? ${serviceError} : 'Please fix the highlighted fields and try again.'">Fix the fields.</span>
+            </div>
+
+            <form th:action="@{/clubs/{id}/fittings(id=${club.id})}" th:object="${fitting}" method="post" novalidate
+                  class="card card-body shadow-sm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="golferName" class="form-label">Golfer *</label>
+                        <input id="golferName" type="text" class="form-control" maxlength="40"
+                               placeholder="e.g. Tomas" th:field="*{golferName}"
+                               th:classappend="${#fields.hasErrors('golferName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{golferName}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="carryYards" class="form-label">Carry *</label>
+                        <div class="input-group has-validation">
+                            <input id="carryYards" type="number" step="0.1" min="10" max="400" class="form-control"
+                                   placeholder="e.g. 250" th:field="*{carryYards}"
+                                   th:classappend="${#fields.hasErrors('carryYards')} ? 'is-invalid'">
+                            <span class="input-group-text">yd</span>
+                            <div class="invalid-feedback" th:errors="*{carryYards}"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="clubSpeedMph" class="form-label">Club speed *</label>
+                        <div class="input-group has-validation">
+                            <input id="clubSpeedMph" type="number" step="0.1" min="40" max="150" class="form-control"
+                                   placeholder="e.g. 100" th:field="*{clubSpeedMph}"
+                                   th:classappend="${#fields.hasErrors('clubSpeedMph')} ? 'is-invalid'">
+                            <span class="input-group-text">mph</span>
+                            <div class="invalid-feedback" th:errors="*{clubSpeedMph}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="ballSpeedMph" class="form-label">Ball speed *</label>
+                        <div class="input-group has-validation">
+                            <input id="ballSpeedMph" type="number" step="0.1" min="40" max="220" class="form-control"
+                                   placeholder="e.g. 147" th:field="*{ballSpeedMph}"
+                                   th:classappend="${#fields.hasErrors('ballSpeedMph')} ? 'is-invalid'">
+                            <span class="input-group-text">mph</span>
+                            <div class="invalid-feedback" th:errors="*{ballSpeedMph}"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="launchAngle" class="form-label">Launch angle *</label>
+                        <div class="input-group has-validation">
+                            <input id="launchAngle" type="number" step="0.1" min="-5" max="45" class="form-control"
+                                   placeholder="e.g. 12.5" th:field="*{launchAngle}"
+                                   th:classappend="${#fields.hasErrors('launchAngle')} ? 'is-invalid'">
+                            <span class="input-group-text">&deg;</span>
+                            <div class="invalid-feedback" th:errors="*{launchAngle}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="spinRpm" class="form-label">Spin *</label>
+                        <div class="input-group has-validation">
+                            <input id="spinRpm" type="number" step="1" min="500" max="12000" class="form-control"
+                                   placeholder="e.g. 2500" th:field="*{spinRpm}"
+                                   th:classappend="${#fields.hasErrors('spinRpm')} ? 'is-invalid'">
+                            <span class="input-group-text">rpm</span>
+                            <div class="invalid-feedback" th:errors="*{spinRpm}"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="notes" class="form-label">Notes <span class="text-muted small">(optional, 300 characters max)</span></label>
+                        <textarea id="notes" rows="2" class="form-control" maxlength="300"
+                                  placeholder="e.g. Stock shaft, 10.5 degrees, neutral setting" th:field="*{notes}"
+                                  th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{notes}"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">Save fitting</button>
+                    <a th:href="@{/clubs/{id}(id=${club.id})}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Which club, and what the service is looking for -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-header bg-success text-white">
+                    <span class="badge text-bg-light" th:text="${club.clubType.displayName}">Driver</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="h5 mb-1" th:text="${club.brand.displayName + ' ' + club.model}">Brand Model</h2>
+                    <p class="text-muted mb-0">
+                        <span th:text="${club.releaseYear}">2023</span> &middot;
+                        <span th:text="${club.loft} + '&deg;'">10.5&deg;</span>
+                    </p>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="card-body small">
+                    <h2 class="h6">How a session is scored</h2>
+                    <ul class="ps-3 mb-0">
+                        <li><strong>Smash factor</strong> = ball speed &divide; club speed. Below target means off-centre strikes.</li>
+                        <li><strong>Launch and spin</strong> are compared with the ideal window for this club type.</li>
+                        <li><strong>Fit score</strong> starts at 100 and drops for numbers outside the window.</li>
+                        <li><strong>Flex</strong> comes from club speed, converted to a driver-equivalent speed.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

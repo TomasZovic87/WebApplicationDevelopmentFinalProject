@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Club Details')}"></head>
 <body>
 <header th:replace="~{fragments :: navbar('clubs')}"></header>
@@ -61,6 +62,34 @@
                     </form>
                 </div>
             </article>
+
+            <!-- Live data from the Fitting Service (logged-in users only; putters are not fitted) -->
+            <section id="fittings" class="card shadow-sm mt-4" th:if="${fittings != null}">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="h5 mb-0">Fitting sessions</h2>
+                    <a sec:authorize="hasAnyRole('FITTER', 'ADMIN')" th:href="@{/clubs/{id}/fittings/new(id=${club.id})}"
+                       class="btn btn-sm btn-success">+ Log a fitting</a>
+                </div>
+                <div class="card-body">
+                    <th:block th:if="${fittings.offline}">
+                        <div th:replace="~{fragments :: serviceBanner(${serviceUrl}, ${fittings.error})}"></div>
+                    </th:block>
+                    <div class="alert alert-danger mb-0" th:if="${fittings.available and fittings.error != null}"
+                         th:text="${fittings.error}">Error</div>
+                    <th:block th:if="${fittings.ok}">
+                        <p class="text-muted mb-0" th:if="${fittings.data.isEmpty()}">
+                            Nobody has been fitted with this club yet.
+                            <span sec:authorize="hasAnyRole('FITTER', 'ADMIN')">Use <strong>Log a fitting</strong> after a simulator session.</span>
+                        </p>
+                        <th:block th:unless="${fittings.data.isEmpty()}">
+                            <div th:replace="~{fittings/fragments-fitting :: sessionTable(${fittings.data}, false, false)}"></div>
+                        </th:block>
+                    </th:block>
+                </div>
+                <div class="card-footer small text-muted" th:if="${fittings.ok}">
+                    Live from the Fitting Service &middot; <a th:href="@{/fittings}">all fitting sessions</a>
+                </div>
+            </section>
         </div>
     </div>
 </main>

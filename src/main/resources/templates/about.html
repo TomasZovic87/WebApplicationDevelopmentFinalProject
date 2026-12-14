@@ -17,14 +17,16 @@
                 <li><strong>Browse</strong> every saved club, eight at a time.</li>
                 <li><strong>Filter</strong> by brand, club type, minimum release year or part of the model name.</li>
                 <li><strong>Sort</strong> by date added, brand, model, release year or price, ascending or descending.</li>
+                <li><strong>Track fittings</strong>: fitters log launch-monitor sessions against a club, and everyone who is
+                    logged in can see fit scores, recommended shaft flex and averages on the <a th:href="@{/fittings}">Fittings</a> page.</li>
             </ul>
 
             <h2 class="h4 mt-4">Accounts and roles</h2>
             <p>Anyone can browse clubs. To add or change data you need an account, and what you can do depends on your role:</p>
             <ul>
                 <li><strong>Golfer</strong> &ndash; adds clubs, and edits or deletes only the clubs they added.</li>
-                <li><strong>Fitter</strong> &ndash; adds clubs and can edit any club to correct its details, but can not delete.</li>
-                <li><strong>Admin</strong> &ndash; full control, plus an admin console for managing clubs and users.</li>
+                <li><strong>Fitter</strong> &ndash; adds clubs, can edit any club to correct its details (but not delete), and logs fitting sessions.</li>
+                <li><strong>Admin</strong> &ndash; full control, plus an admin console for managing clubs, users and fitting sessions.</li>
             </ul>
             <p>New sign-ups start as Golfers. <a th:href="@{/register}">Create an account</a> or <a th:href="@{/login}">log in</a>.</p>
 
@@ -34,8 +36,12 @@
                 If something is wrong, the form stays open and explains what to fix.</p>
 
             <h2 class="h4 mt-4">Under the hood</h2>
-            <p class="mb-0">The app is built with Spring Boot and Thymeleaf. Clubs are stored in a database through Spring
-                Data JPA, and the list view uses server-side filtering, sorting and pagination.</p>
+            <p>The app is built with Spring Boot and Thymeleaf. Clubs are stored in a database through Spring
+                Data JPA, and the list view uses server-side filtering, sorting and pagination. Spring Security handles
+                logins (BCrypt passwords) and role-based access.</p>
+            <p class="mb-0">Fitting data lives in a separate <strong>Fitting Service</strong>: its own Spring Boot application
+                with its own database and a REST API. Club Locker sends new sessions to it and reads the scores and
+                statistics back. If the service is down, Club Locker shows a warning and everything else keeps working.</p>
         </div>
     </div>
 </main>
